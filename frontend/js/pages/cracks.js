@@ -31,6 +31,12 @@
         CF.renderReadiness(document.getElementById("readiness-box"), out.readiness);
       } catch (ex) { CF.flash(ex, true); }
     };
+
+    // CR-埃塞-05：一爆标记详情 ↔ 炉内徽章/齐套灯核对（只读）
+    if (window.CR05) {
+      CR05.mountCrackCrosscheck(document.getElementById("cr05-crack-mount"), "ETH-BATC-05")
+        .catch((e) => CF.flash(e, true));
+    }
   }
   function start() {
     bind();

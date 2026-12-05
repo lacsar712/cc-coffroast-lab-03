@@ -16,6 +16,17 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+    <section class="card cr05-card">
+      <div class="card-head">
+        <h2>CR-埃塞-05 · 一爆标记详情对炉内徽章</h2>
+        <div class="row" style="margin:0">
+          <label>批号<input id="cr05-crack-ref" type="text" value="ETH-BATC-05" placeholder="ETH-BATC-05" /></label>
+          <button type="button" id="cr05-crack-check">核对炉内徽章</button>
+        </div>
+      </div>
+      <p class="muted" style="margin:8px 0 0">题面动线第三站：一爆标记详情必须与烘焙批页炉内徽章、曲线席闸口红灯同源——炉内埃塞批的一爆目标齐套灯不得被涂成可拧绿。</p>
+      <div id="cr05-crack-mount"></div>
+    </section>
     <section class="card">
       <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
@@ -50,6 +61,7 @@
     </section>
   </div>
   <script src="/static/js/common.js"></script>
+  <script src="/static/js/cr05.js"></script>
   <script src="/static/js/pages/cracks.js"></script>
 </body>
 </html>

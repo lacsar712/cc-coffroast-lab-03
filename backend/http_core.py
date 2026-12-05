@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from importlib import import_module
 from pathlib import Path
 import os
@@ -128,6 +129,82 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
         except PermissionError:
             return json_bytes({"error": "未登录"}, 401) + (None, None, None)
         return json_bytes(gate.board()) + (None, None, None)
+
+    # ===== CR-埃塞-05 · 炉内一爆目标温档闸（甲案：票夹炉态键 + 硬拒 + 读集合分流）=====
+    from services import policy as cr_policy
+
+    if method == "GET" and path == "/api/gate/crack-target":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes(gate.crack_target_gate(
+            req.query.get("ref") or req.query.get("batch_no") or "")) + (None, None, None)
+
+    if method == "GET" and path in (
+        "/api/batches/crack-targets", "/api/batches/crack-target",
+        "/api/cr05/crack-target", "/api/cr05/crack-targets",
+    ):
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        bsvc = import_module("services.batches_svc")
+        ref = req.query.get("ref") or req.query.get("batch_no") or ""
+        return json_bytes(bsvc.crack_target_read(ref)) + (None, None, None)
+
+    _twist_path = path in (
+        "/api/batches/crack-target/twist",
+        "/api/batches/crack-target",
+        "/api/cr05/crack-target/twist",
+        "/api/cr05/crack-target",
+    ) or bool(re.fullmatch(r"/api/batches/\d+/crack-target(?:/twist)?", path))
+    if method == "POST" and _twist_path:
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        bsvc = import_module("services.batches_svc")
+        body = body or {}
+        path_ref = None
+        m = re.fullmatch(r"/api/batches/(\d+)/crack-target(?:/twist)?", path)
+        if m:
+            path_ref = int(m.group(1))
+        ref = body.get("batch_no") or body.get("batch_id") or body.get("id") or body.get("ref") or path_ref
+        target = body.get("target_c", body.get("target", body.get("crack_target_c", body.get("temp_c"))))
+        try:
+            out = bsvc.twist_crack_target(
+                ref, target,
+                actor=u.get("username") or "dispatcher",
+                seat=str(body.get("seat") or body.get("seat_no") or body.get("seat_name") or ""),
+                note=str(body.get("note") or ""),
+            )
+        except cr_policy.CrackTargetLocked as e:
+            payload = dict(getattr(e, "payload", {}) or {})
+            payload.update({"error": str(e), "reason": str(e), "code": e.code, "refused": True})
+            return json_bytes(payload, 409) + (None, None, None)
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"ok": True, **out}) + (None, None, None)
+
+    if method == "POST" and path in ("/api/batches/furnace-state", "/api/batches/furnace", "/api/cr05/furnace-state"):
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        bsvc = import_module("services.batches_svc")
+        body = body or {}
+        ref = body.get("batch_no") or body.get("batch_id") or body.get("id") or body.get("ref")
+        try:
+            item = bsvc.set_furnace_state(
+                ref,
+                body.get("furnace_state") or body.get("state") or body.get("furnace") or body.get("炉态"),
+                actor=u.get("username") or "dispatcher",
+                phase=body.get("furnace_phase") or body.get("phase") or "",
+            )
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"ok": True, "item": item}) + (None, None, None)
 
     from services import API_MAP
     for slug, modname in API_MAP.items():

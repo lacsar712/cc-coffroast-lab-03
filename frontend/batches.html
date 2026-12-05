@@ -17,8 +17,21 @@
     </header>
     <div id="flash-bar" class="flash hidden"></div>
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div class="card-head"><h2>在仓数据 · 烘焙批列表（炉态徽章 / 拒因）</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
+    </section>
+    <section class="card cr05-card" id="cr05-gate-card">
+      <div class="card-head">
+        <h2>CR-埃塞-05 · 一爆目标温档炉内闸（烘焙详情条）</h2>
+        <div class="row" style="margin:0">
+          <label class="cr05-pick">选批
+            <select id="cr05-batch-pick" aria-label="选择烘焙批"></select>
+          </label>
+          <button type="button" id="cr05-open-curve-modal">曲线席弹出</button>
+        </div>
+      </div>
+      <p class="muted" style="margin:8px 0 0">动线：列表锁住炉内徽 → 选埃塞炉内批试探点「拧一爆目标温」→ 409 拒因停在本详情条且正式温档零改写 → 去温升曲线页弹窗复核。</p>
+      <div id="cr05-panel-mount"></div>
     </section>
     <section class="card">
       <h2>本工序写入</h2>
@@ -50,6 +63,7 @@
     </section>
   </div>
   <script src="/static/js/common.js"></script>
+  <script src="/static/js/cr05.js"></script>
   <script src="/static/js/pages/batches.js"></script>
 </body>
 </html>

@@ -16,6 +16,14 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+    <section class="card cr05-card">
+      <div class="card-head">
+        <h2>CR-埃塞-05 · 曲线席弹出 · 一爆目标温档</h2>
+        <button type="button" id="cr05-curve-open">弹出曲线席改温窗</button>
+      </div>
+      <p class="muted" style="margin:8px 0 0">题面动线第二站：烘焙批页锁住炉内徽并试探被拒后，到温升曲线页打开曲线席弹窗复核——炉内批只锁不拧，拒因与炉态同源；炉外计划档仍可拧。</p>
+      <div id="cr05-curve-strip" class="cr05-quick"><span class="muted">闸口状态加载中…</span></div>
+    </section>
     <section class="card">
       <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
@@ -49,7 +57,20 @@
       <div id="triage-hint" class="muted">加载中…</div>
     </section>
   </div>
+
+  <div id="cr05-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="曲线席弹窗 · 一爆目标温档">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>曲线席弹出 · 一爆目标温档（CR-埃塞-05）</h2>
+        <button type="button" id="cr05-modal-close" class="modal-close">✕ 关闭弹窗</button>
+      </div>
+      <p class="muted" style="margin:10px 0 0">本弹窗与烘焙批详情条共用同一炉态键与写闸：炉内·未稳时拧温返回 409（CRACK_TARGET_LOCKED_IN_FURNACE），正式温档零改写；两席并发由批次锁 + UNIQUE(batch_no,slot) UPSERT 收敛为一份。</p>
+      <div id="cr05-curve-mount"></div>
+    </div>
+  </div>
+
   <script src="/static/js/common.js"></script>
+  <script src="/static/js/cr05.js"></script>
   <script src="/static/js/pages/curves.js"></script>
 </body>
 </html>
